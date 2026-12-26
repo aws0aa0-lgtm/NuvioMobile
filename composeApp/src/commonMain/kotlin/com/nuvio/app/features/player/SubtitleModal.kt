@@ -29,8 +29,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.nuvio.app.features.autosync.AutoSyncStatusIndicator
 import com.nuvio.app.features.autosync.AutoSyncedChip
@@ -58,6 +61,7 @@ import nuvio.composeapp.generated.resources.compose_player_none
 import nuvio.composeapp.generated.resources.compose_player_style
 import nuvio.composeapp.generated.resources.compose_player_subtitles
 import nuvio.composeapp.generated.resources.settings_playback_option_forced
+import nuvio.composeapp.generated.resources.sub_translate_action
 import nuvio.composeapp.generated.resources.subtitle_language_unknown
 import org.jetbrains.compose.resources.stringResource
 
@@ -87,6 +91,7 @@ fun SubtitleModal(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     supportsAssStyleCustomization: Boolean = false,
+    onTranslateClick: (() -> Unit)? = null,
 ) {
     val effectiveSelectedAddonSubtitle = selectedAddonSubtitle
         ?: addonSubtitles.findSelectedAddon(selectedAddonSubtitleId)
@@ -180,12 +185,43 @@ fun SubtitleModal(
                 modifier = Modifier.align(Alignment.TopStart),
                 verticalArrangement = Arrangement.Top,
             ) {
-                Text(
-                    text = stringResource(Res.string.compose_player_subtitles),
-                    color = Color.White,
-                    style = MaterialTheme.typography.headlineMedium,
+                Row(
                     modifier = Modifier.padding(bottom = 12.dp),
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.compose_player_subtitles),
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
+                    if (onTranslateClick != null) {
+                        Surface(
+                            onClick = onTranslateClick,
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.nuvio.colors.accent.copy(alpha = 0.22f),
+                            border = BorderStroke(1.dp, MaterialTheme.nuvio.colors.accent.copy(alpha = 0.55f)),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Translate,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = stringResource(Res.string.sub_translate_action),
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
+                        }
+                    }
+                }
 
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),

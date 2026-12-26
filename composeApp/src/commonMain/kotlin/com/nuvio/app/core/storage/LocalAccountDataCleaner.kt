@@ -82,6 +82,7 @@ internal object LocalAccountDataCleaner {
         TrackingProviderRegistry.clearLocalState()
         TrackingSettingsRepository.clearLocalState()
         PlayerSettingsRepository.clearLocalState()
+        com.nuvio.app.features.player.videoskip.VideoSkipRepository.clearLocalState()
         StreamBadgeSettingsRepository.clearLocalState()
         P2pSettingsRepository.clearLocalState()
         UsenetRepository.clearLocalState()

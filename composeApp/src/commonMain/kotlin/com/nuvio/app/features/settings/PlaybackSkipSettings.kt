@@ -31,12 +31,39 @@ import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.features.player.PlayerSettingsUiState
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import androidx.compose.runtime.collectAsState
+import com.nuvio.app.features.player.videoskip.VideoSkipCategory
+import com.nuvio.app.features.player.videoskip.VideoSkipFilterLevel
+import com.nuvio.app.features.player.videoskip.VideoSkipRepository
+import com.nuvio.app.features.player.videoskip.VideoSkipSettings
+import com.nuvio.app.features.player.videoskip.videoSkipCategoryLabel
+import com.nuvio.app.features.player.videoskip.videoSkipLevelLabel
+
 @Composable
 internal fun PlaybackSkipSettings(
     isTablet: Boolean,
     settings: PlayerSettingsUiState,
 ) {
     var showAutoSkipSegmentDialog by remember { mutableStateOf(false) }
+    var showVideoSkipFiltersDialog by remember { mutableStateOf(false) }
+    var showVideoSkipRemoteUrlDialog by remember { mutableStateOf(false) }
+    var showVideoSkipClearDialog by remember { mutableStateOf(false) }
+
+    val videoSkipSettings by remember {
+        VideoSkipRepository.ensureLoaded()
+        VideoSkipRepository.settings
+    }.collectAsState()
+    val videoSkipTitles by remember {
+        VideoSkipRepository.titles
+    }.collectAsState()
+
     Column(verticalArrangement = Arrangement.spacedBy(if (isTablet) 18.dp else 12.dp)) {
         SettingsSection(
             title = stringResource(Res.string.settings_playback_section_skip_segments),
@@ -119,6 +146,65 @@ internal fun PlaybackSkipSettings(
                 }
             }
         }
+
+        SettingsSection(
+            title = stringResource(Res.string.videoskip_title),
+            isTablet = isTablet,
+        ) {
+            SettingsGroup(isTablet = isTablet) {
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.videoskip_enable),
+                    description = stringResource(Res.string.videoskip_enable_description),
+                    checked = videoSkipSettings.enabled,
+                    enabled = !settings.externalPlayerEnabled,
+                    isTablet = isTablet,
+                    onCheckedChange = VideoSkipRepository::setEnabled,
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                val activeCategoriesCount = VideoSkipCategory.entries.count {
+                    videoSkipSettings.levelFor(it) != VideoSkipFilterLevel.OFF
+                }
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.videoskip_filters_title),
+                    description = if (activeCategoriesCount == 0) {
+                        stringResource(Res.string.videoskip_none_active)
+                    } else {
+                        stringResource(Res.string.videoskip_active_count, activeCategoriesCount)
+                    },
+                    enabled = videoSkipSettings.enabled && !settings.externalPlayerEnabled,
+                    isTablet = isTablet,
+                    onClick = { showVideoSkipFiltersDialog = true },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.videoskip_notify),
+                    description = stringResource(Res.string.videoskip_notify_description),
+                    checked = videoSkipSettings.notifyOnAction,
+                    enabled = videoSkipSettings.enabled && !settings.externalPlayerEnabled,
+                    isTablet = isTablet,
+                    onCheckedChange = VideoSkipRepository::setNotifyOnAction,
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.videoskip_remote_url),
+                    description = videoSkipSettings.remoteUrlTemplate.ifBlank {
+                        stringResource(Res.string.videoskip_not_set)
+                    },
+                    enabled = !settings.externalPlayerEnabled,
+                    isTablet = isTablet,
+                    onClick = { showVideoSkipRemoteUrlDialog = true },
+                )
+                if (videoSkipTitles.isNotEmpty()) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.videoskip_saved_files),
+                        description = stringResource(Res.string.videoskip_saved_files_count, videoSkipTitles.size),
+                        isTablet = isTablet,
+                        onClick = { showVideoSkipClearDialog = true },
+                    )
+                }
+            }
+        }
     }
 
     if (showAutoSkipSegmentDialog) {
@@ -127,6 +213,166 @@ internal fun PlaybackSkipSettings(
             onTypeToggled = PlayerSettingsRepository::setAutoSkipSegmentTypeEnabled,
             onDismiss = { showAutoSkipSegmentDialog = false },
         )
+    }
+
+    if (showVideoSkipFiltersDialog) {
+        VideoSkipCategoryFiltersDialog(
+            settings = videoSkipSettings,
+            onDismiss = { showVideoSkipFiltersDialog = false },
+        )
+    }
+
+    if (showVideoSkipRemoteUrlDialog) {
+        VideoSkipRemoteUrlDialog(
+            initialValue = videoSkipSettings.remoteUrlTemplate,
+            onSave = {
+                VideoSkipRepository.setRemoteUrlTemplate(it)
+                showVideoSkipRemoteUrlDialog = false
+            },
+            onDismiss = { showVideoSkipRemoteUrlDialog = false },
+        )
+    }
+
+    if (showVideoSkipClearDialog) {
+        DialogSurface(
+            onDismissRequest = { showVideoSkipClearDialog = false },
+            title = stringResource(Res.string.videoskip_clear_all),
+        ) {
+            Text(
+                text = stringResource(Res.string.videoskip_clear_all_confirm),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            DialogButtons {
+                DialogButton(
+                    text = stringResource(Res.string.action_cancel),
+                    onClick = { showVideoSkipClearDialog = false },
+                )
+                DialogButton(
+                    text = stringResource(Res.string.videoskip_clear_all),
+                    onClick = {
+                        VideoSkipRepository.clearAllTitles()
+                        showVideoSkipClearDialog = false
+                    },
+                    style = DialogButtonStyle.Primary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun VideoSkipCategoryFiltersDialog(
+    settings: VideoSkipSettings,
+    onDismiss: () -> Unit,
+) {
+    DialogSurface(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.heightIn(max = 560.dp),
+        title = stringResource(Res.string.videoskip_filters_title),
+    ) {
+        Text(
+            text = stringResource(Res.string.videoskip_filters_description),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(VideoSkipCategory.entries, key = { it.storedKey }) { category ->
+                val currentLevel = settings.levelFor(category)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = videoSkipCategoryLabel(category),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        VideoSkipFilterLevel.entries.forEach { level ->
+                            FilterChip(
+                                selected = currentLevel == level,
+                                onClick = { VideoSkipRepository.setFilterLevel(category, level) },
+                                label = {
+                                    Text(
+                                        text = videoSkipLevelLabel(level),
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        DialogButtons {
+            DialogButton(
+                text = stringResource(Res.string.action_done),
+                onClick = onDismiss,
+                style = DialogButtonStyle.Primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun VideoSkipRemoteUrlDialog(
+    initialValue: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var value by remember { mutableStateOf(initialValue) }
+
+    DialogSurface(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.videoskip_remote_url),
+    ) {
+        Text(
+            text = stringResource(Res.string.videoskip_remote_url_description),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
+        ) {
+            BasicTextField(
+                value = value,
+                onValueChange = { value = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                singleLine = true,
+                decorationBox = { inner ->
+                    if (value.isEmpty()) {
+                        Text(
+                            text = stringResource(Res.string.videoskip_remote_url_placeholder),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        )
+                    }
+                    inner()
+                },
+            )
+        }
+        DialogButtons {
+            DialogButton(
+                text = stringResource(Res.string.action_cancel),
+                onClick = onDismiss,
+            )
+            DialogButton(
+                text = stringResource(Res.string.action_save),
+                onClick = { onSave(value.trim()) },
+                style = DialogButtonStyle.Primary,
+            )
+        }
     }
 }
 

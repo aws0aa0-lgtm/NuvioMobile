@@ -36,6 +36,10 @@ import com.nuvio.app.features.player.skip.segmentCategory
 import com.nuvio.app.features.player.skip.shouldAutoSkip
 import com.nuvio.app.features.player.skip.internalSkipAction
 import com.nuvio.app.features.player.skip.intervalsAtSeekPositions
+import com.nuvio.app.features.player.videoskip.VideoSkipAction
+import com.nuvio.app.features.player.videoskip.VideoSkipRepository
+import com.nuvio.app.features.player.videoskip.evaluateVideoSkipAt
+import com.nuvio.app.features.player.videoskip.videoSkipCategoryLabelSuspend
 import com.nuvio.app.features.servers.ServerPlayback
 import com.nuvio.app.features.servers.ServerStreams
 import com.nuvio.app.features.streams.BingeGroupCacheRepository
@@ -796,6 +800,156 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             publishPartyPlayback(positionMs = seekPositionMs)
             skipIntervalDismissed = true
             notification?.let { NuvioToastController.show(it, AUTO_SKIP_NOTIFICATION_DURATION_MS) }
+        }
+    }
+
+    // --- VideoSkip scene filtering ---
+    val activeVideoSkipIsMovie = (contentType ?: parentMetaType).equals("movie", ignoreCase = true)
+    val activeVideoSkipKey = VideoSkipRepository.buildTitleKey(
+        parentMetaId = parentMetaId,
+        videoId = activeVideoId,
+        season = activeSeasonNumber,
+        episode = activeEpisodeNumber,
+        isMovie = activeVideoSkipIsMovie,
+    )
+    val activeVideoSkipImdbId = activeVideoId?.substringBefore(':')?.takeIf { it.startsWith("tt") }
+        ?: parentMetaId.takeIf { it.startsWith("tt") }
+        ?: (metaUiState.meta ?: playerMeta)?.takeIf { it.id == parentMetaId }?.imdbId?.takeIf { it.startsWith("tt") }
+
+    LaunchedEffect(
+        activeVideoSkipKey,
+        activeVideoSkipImdbId,
+        activeSeasonNumber,
+        activeEpisodeNumber,
+        videoSkipSettings.enabled,
+        videoSkipSettings.remoteUrlTemplate,
+        networkCondition,
+    ) {
+        videoSkipLastSkippedId = null
+        videoSkipActiveMaskAction = null
+        videoSkipActiveMaskSegment = null
+        val controller = playerController
+        if (videoSkipMutedByFilter && controller != null) {
+            controller.setMuted(false)
+            videoSkipMutedByFilter = false
+        }
+        if (videoSkipFastByFilter && controller != null) {
+            controller.setPlaybackSpeed(videoSkipRestoreSpeed)
+            videoSkipFastByFilter = false
+        }
+        if (!videoSkipSettings.enabled || videoSkipSettings.remoteUrlTemplate.isBlank()) return@LaunchedEffect
+        if (isNetworkOffline()) return@LaunchedEffect
+        withTimeoutOrNull(SKIP_INTERVAL_RESOLVE_TIMEOUT_MS) {
+            VideoSkipRepository.resolveForTitle(
+                key = activeVideoSkipKey,
+                titleLabel = activeEpisodeTitle?.takeIf { it.isNotBlank() } ?: title,
+                imdbId = activeVideoSkipImdbId,
+                season = activeSeasonNumber,
+                episode = activeEpisodeNumber,
+            )
+        }
+    }
+
+    LaunchedEffect(
+        playbackSnapshot.positionMs,
+        playbackSnapshot.durationMs,
+        playbackSnapshot.isPlaying,
+        videoSkipSettings,
+        videoSkipTitles[activeVideoSkipKey],
+        isScrubbingTimeline,
+        initialSeekApplied,
+        playerController,
+        playerControllerSourceUrl,
+        activeSourceUrl,
+    ) {
+        val controller = playerController
+        val controllerReady = controller != null && playerControllerSourceUrl == activeSourceUrl
+        val titleData = videoSkipTitles[activeVideoSkipKey]
+        val segments = titleData?.segments.orEmpty()
+        val syncOffset = titleData?.syncOffsetSec ?: 0.0
+
+        val active = videoSkipSettings.enabled &&
+            segments.isNotEmpty() &&
+            !isScrubbingTimeline &&
+            initialSeekApplied
+
+        val evaluation = if (active) {
+            evaluateVideoSkipAt(
+                segments = segments,
+                settings = videoSkipSettings,
+                positionSec = playbackSnapshot.positionMs / 1000.0,
+                syncOffsetSec = syncOffset,
+            )
+        } else {
+            com.nuvio.app.features.player.videoskip.VideoSkipEvaluation()
+        }
+
+        // Visual mask (BLANK / BLUR)
+        videoSkipActiveMaskAction = evaluation.maskAction
+        videoSkipActiveMaskSegment = evaluation.maskSegment
+
+        // Audio mute
+        val shouldMute = evaluation.muteSegment != null
+        if (controllerReady && shouldMute && !videoSkipMutedByFilter) {
+            controller.setMuted(true)
+            videoSkipMutedByFilter = true
+            if (videoSkipSettings.notifyOnAction) {
+                val catLabel = videoSkipCategoryLabelSuspend(evaluation.muteSegment!!.category)
+                NuvioToastController.show(getString(Res.string.videoskip_toast_muted, catLabel), 1_400L)
+            }
+        } else if (controllerReady && !shouldMute && videoSkipMutedByFilter) {
+            controller.setMuted(false)
+            videoSkipMutedByFilter = false
+        }
+
+        // Fast-forward
+        val shouldFast = evaluation.fastSegment != null && playbackSnapshot.isPlaying && !isPartyControlLocked
+        if (controllerReady && shouldFast && !videoSkipFastByFilter) {
+            videoSkipRestoreSpeed = playbackSnapshot.playbackSpeed.coerceIn(0.25f, 3.0f)
+            controller.setPlaybackSpeed(3.0f)
+            videoSkipFastByFilter = true
+        } else if (controllerReady && !shouldFast && videoSkipFastByFilter) {
+            controller.setPlaybackSpeed(videoSkipRestoreSpeed)
+            videoSkipFastByFilter = false
+        }
+
+        // Seek skip
+        val skipSeg = evaluation.skipSegment
+        val skipTargetSec = evaluation.skipTargetSec
+        if (skipSeg == null) {
+            videoSkipLastSkippedId = null
+        } else if (
+            controllerReady &&
+            playbackSnapshot.isPlaying &&
+            !isPartyControlLocked &&
+            skipTargetSec != null &&
+            videoSkipLastSkippedId != skipSeg.id
+        ) {
+            val durationMs = playbackSnapshot.durationMs
+            val rawTargetMs = (skipTargetSec * 1000.0).toLong()
+            val seekTargetMs = if (durationMs > 0L) rawTargetMs.coerceAtMost(durationMs - 1) else rawTargetMs
+            videoSkipLastSkippedId = skipSeg.id
+            controller.seekTo(seekTargetMs)
+            scheduleProgressSyncAfterSeek(seekTargetMs)
+            publishPartyPlayback(positionMs = seekTargetMs)
+            if (videoSkipSettings.notifyOnAction) {
+                val catLabel = videoSkipCategoryLabelSuspend(skipSeg.category)
+                NuvioToastController.show(getString(Res.string.videoskip_toast_skipped, catLabel), 1_600L)
+            }
+        }
+    }
+
+    DisposableEffect(playerController) {
+        val controller = playerController
+        onDispose {
+            if (videoSkipMutedByFilter && controller != null) {
+                controller.setMuted(false)
+                videoSkipMutedByFilter = false
+            }
+            if (videoSkipFastByFilter && controller != null) {
+                controller.setPlaybackSpeed(videoSkipRestoreSpeed)
+                videoSkipFastByFilter = false
+            }
         }
     }
 

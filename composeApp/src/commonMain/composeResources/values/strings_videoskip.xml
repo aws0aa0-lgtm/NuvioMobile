@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="videoskip_title">VideoSkip Scene Filter</string>
+    <string name="videoskip_short_title">VideoSkip</string>
+    <string name="videoskip_settings_description">Skip, mute, or hide inappropriate scenes using VideoSkip (.skp), EDL, MCF, or custom timestamps</string>
+    <string name="videoskip_enable">Enable VideoSkip filtering</string>
+    <string name="videoskip_enable_description">Automatically enforce imported or saved scene filters during playback</string>
+    <string name="videoskip_filters_title">Category Filters</string>
+    <string name="videoskip_filters_description">Choose strictness per category (Off, Low, Medium, High)</string>
+    <string name="videoskip_notify">Show notification on skip/mute</string>
+    <string name="videoskip_notify_description">Display a brief banner whenever a scene is filtered</string>
+    <string name="videoskip_remote_url">Remote .skp / .edl URL template</string>
+    <string name="videoskip_remote_url_description">Optional URL using {imdb}, {season}, {episode}, {season2}, {episode2}, or {id}</string>
+    <string name="videoskip_remote_url_placeholder">https://example.com/skp/{imdb}_S{season2}E{episode2}.skp</string>
+    <string name="videoskip_saved_files">Saved skip files</string>
+    <string name="videoskip_saved_files_count">%1$d title(s) saved</string>
+    <string name="videoskip_clear_all">Clear all saved files</string>
+    <string name="videoskip_clear_all_confirm">All imported and manually saved scene filters will be deleted.</string>
+
+    <string name="videoskip_cat_sex">Sex &amp; Nudity</string>
+    <string name="videoskip_cat_violence">Violence &amp; Gore</string>
+    <string name="videoskip_cat_profanity">Profanity</string>
+    <string name="videoskip_cat_alcohol">Alcohol &amp; Drugs</string>
+    <string name="videoskip_cat_frightening">Frightening &amp; Intense</string>
+    <string name="videoskip_cat_other">Other</string>
+
+    <string name="videoskip_level_off">Off</string>
+    <string name="videoskip_level_low">Low (Severe only)</string>
+    <string name="videoskip_level_medium">Medium (Moderate+)</string>
+    <string name="videoskip_level_high">High (All)</string>
+
+    <string name="videoskip_severity_1">Mild</string>
+    <string name="videoskip_severity_2">Moderate</string>
+    <string name="videoskip_severity_3">Severe</string>
+
+    <string name="videoskip_action_skip">Skip</string>
+    <string name="videoskip_action_mute">Mute</string>
+    <string name="videoskip_action_blank">Blank video</string>
+    <string name="videoskip_action_blur">Blur overlay</string>
+    <string name="videoskip_action_fast">Fast forward</string>
+
+    <string name="videoskip_tab_load">Import</string>
+    <string name="videoskip_tab_mark">Scenes</string>
+    <string name="videoskip_tab_filters">Filters</string>
+
+    <string name="videoskip_summary_active">%1$d / %2$d scene(s) active</string>
+    <string name="videoskip_summary_empty">No scenes loaded for this title</string>
+    <string name="videoskip_import_file">Import .skp / .edl file</string>
+    <string name="videoskip_import_paste">Paste .skp or timestamps</string>
+    <string name="videoskip_paste_hint">Paste VideoSkip .skp, .edl, .mcf/WebVTT, or lines like 01:20 - 01:45 sex 3</string>
+    <string name="videoskip_import_action">Import</string>
+    <string name="videoskip_import_success">Imported %1$d scene(s)</string>
+    <string name="videoskip_import_empty">No valid scenes found in text</string>
+    <string name="videoskip_import_error">Could not import file: %1$s</string>
+    <string name="videoskip_refresh_remote">Fetch from remote URL</string>
+    <string name="videoskip_copy_skp">Copy as .skp</string>
+    <string name="videoskip_copied_skp">Copied .skp text to clipboard</string>
+    <string name="videoskip_clear_title">Clear title</string>
+
+    <string name="videoskip_sync_offset">Timing offset: %1$s</string>
+    <string name="videoskip_reset">Reset</string>
+
+    <string name="videoskip_mark_add">Add scene</string>
+    <string name="videoskip_mark_start">Start</string>
+    <string name="videoskip_mark_end">End</string>
+    <string name="videoskip_mark_now">Now</string>
+    <string name="videoskip_mark_note">Note (optional)</string>
+    <string name="videoskip_mark_saved">Scene saved</string>
+    <string name="videoskip_mark_invalid">End time must be after start time</string>
+    <string name="videoskip_delete_segment">Delete</string>
+
+    <string name="videoskip_toast_skipped">Skipped scene: %1$s</string>
+    <string name="videoskip_toast_muted">Muted: %1$s</string>
+    <string name="videoskip_overlay_hidden">Scene hidden (%1$s)</string>
+    <string name="videoskip_overlay_blurred">Scene blurred (%1$s)</string>
+    <string name="videoskip_not_set">Not set</string>
+    <string name="videoskip_none_active">All off</string>
+    <string name="videoskip_active_count">%1$d categories active</string>
+</resources>

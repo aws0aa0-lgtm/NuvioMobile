@@ -305,6 +305,12 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
             }
         }
 
+        com.nuvio.app.features.player.videoskip.VideoSkipMaskOverlay(
+            action = videoSkipActiveMaskAction,
+            segment = videoSkipActiveMaskSegment,
+            modifier = videoModifier,
+        )
+
         AnimatedVisibility(
             visible = playerSettingsUiState.pauseOverlayEnabled && pausedOverlayVisible && !controlsVisible && !playerControlsLocked && fold == null,
             enter = fadeIn(animationSpec = tween(durationMillis = 220)),
@@ -514,6 +520,8 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             } else {
                 null
             },
+            onVideoSkipClick = { showVideoSkipModal = true },
+            videoSkipActive = videoSkipSettings.enabled,
             onSwitchEngineClick = if (playerController?.playbackEngine != null) {
                 { showSwitchEngineConfirm = true }
             } else {
@@ -742,6 +750,11 @@ private fun PlayerScreenRuntime.RenderPlayerModals(displayedPositionMs: Long) {
             subtitleSyncPanel = null
             showSubtitleModal = false
         },
+        onTranslateSubtitleClick = {
+            subtitleSyncPanel = null
+            showSubtitleModal = false
+            showSubtitleTranslateModal = true
+        },
         showVideoSettingsModal = showVideoSettingsModal,
         playerSettings = playerSettingsUiState,
         onVideoSettingsChanged = {
@@ -890,6 +903,58 @@ private fun PlayerScreenRuntime.RenderPlayerModals(displayedPositionMs: Long) {
                 switchPlaybackEngine()
             },
             onDismiss = { showSwitchEngineConfirm = false },
+        )
+    }
+    if (showVideoSkipModal) {
+        val isMovie = (contentType ?: parentMetaType).equals("movie", ignoreCase = true)
+        val vsKey = com.nuvio.app.features.player.videoskip.VideoSkipRepository.buildTitleKey(
+            parentMetaId = parentMetaId,
+            videoId = activeVideoId,
+            season = activeSeasonNumber,
+            episode = activeEpisodeNumber,
+            isMovie = isMovie,
+        )
+        val vsImdbId = activeVideoId?.substringBefore(':')?.takeIf { it.startsWith("tt") }
+            ?: parentMetaId.takeIf { it.startsWith("tt") }
+            ?: (metaUiState.meta ?: playerMeta)?.takeIf { it.id == parentMetaId }?.imdbId?.takeIf { it.startsWith("tt") }
+        com.nuvio.app.features.player.videoskip.VideoSkipDialog(
+            titleKey = vsKey,
+            titleLabel = activeEpisodeTitle?.takeIf { it.isNotBlank() } ?: title,
+            imdbId = vsImdbId,
+            season = activeSeasonNumber,
+            episode = activeEpisodeNumber,
+            currentPositionSec = displayedPositionMs / 1000.0,
+            settings = videoSkipSettings,
+            titleData = videoSkipTitles[vsKey],
+            onJumpToSec = { targetSec ->
+                val targetMs = (targetSec * 1000.0).toLong().coerceAtLeast(0L)
+                playerController?.seekTo(targetMs)
+                scheduleProgressSyncAfterSeek(targetMs)
+                publishPartyPlayback(positionMs = targetMs)
+            },
+            onDismiss = { showVideoSkipModal = false },
+        )
+    }
+    if (showSubtitleTranslateModal) {
+        com.nuvio.app.features.player.translate.SubtitleTranslateDialog(
+            selectedAddonSubtitle = selectedAddonSubtitle,
+            onApplyTranslatedSubtitle = { result ->
+                val uri = result.fileUri ?: return@SubtitleTranslateDialog
+                val translatedTrack = AddonSubtitle(
+                    id = "translated:${result.displayName}",
+                    url = uri,
+                    language = result.targetLanguage.code,
+                    display = "${result.targetLanguage.nativeLabel} (${result.displayName})",
+                    addonName = "Translated",
+                    isSelected = true,
+                    label = result.targetLanguage.nativeLabel,
+                )
+                addonSubtitles = listOf(translatedTrack) + addonSubtitles.filterNot { it.id == translatedTrack.id }
+                selectedAddonSubtitleId = translatedTrack.id
+                useCustomSubtitles = true
+                playerController?.setSubtitleUri(uri)
+            },
+            onDismiss = { showSubtitleTranslateModal = false },
         )
     }
 }

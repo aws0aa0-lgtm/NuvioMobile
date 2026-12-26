@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="videoskip_title">VideoSkip — تخطي المشاهد</string>
+    <string name="videoskip_short_title">VideoSkip</string>
+    <string name="videoskip_settings_description">تخطي أو كتم أو إخفاء المشاهد غير اللائقة باستخدام ملفات VideoSkip (.skp) أو EDL أو MCF أو التوقيتات اليدوية</string>
+    <string name="videoskip_enable">تفعيل فلترة VideoSkip</string>
+    <string name="videoskip_enable_description">تطبيق فلاتر المشاهد المستوردة أو المحفوظة تلقائياً أثناء التشغيل</string>
+    <string name="videoskip_filters_title">فلاتر الفئات</string>
+    <string name="videoskip_filters_description">اختر مستوى الصرامة لكل فئة (إيقاف، منخفض، متوسط، عالٍ)</string>
+    <string name="videoskip_notify">إظهار إشعار عند التخطي/الكتم</string>
+    <string name="videoskip_notify_description">عرض تنبيه مختصر عند فلترة مشهد</string>
+    <string name="videoskip_remote_url">رابط قالب بعيد لملفات .skp / .edl</string>
+    <string name="videoskip_remote_url_description">رابط اختياري يدعم المتغيرات {imdb} و{season} و{episode} و{season2} و{episode2} و{id}</string>
+    <string name="videoskip_remote_url_placeholder">https://example.com/skp/{imdb}_S{season2}E{episode2}.skp</string>
+    <string name="videoskip_saved_files">ملفات التخطي المحفوظة</string>
+    <string name="videoskip_saved_files_count">تم حفظ %1$d عمل/حلقة</string>
+    <string name="videoskip_clear_all">مسح جميع الملفات المحفوظة</string>
+    <string name="videoskip_clear_all_confirm">سيتم حذف جميع فلاتر المشاهد المستوردة والمضافة يدوياً.</string>
+
+    <string name="videoskip_cat_sex">مشاهد غير لائقة / عُري</string>
+    <string name="videoskip_cat_violence">عنف ودماء</string>
+    <string name="videoskip_cat_profanity">ألفاظ نابية</string>
+    <string name="videoskip_cat_alcohol">كحول ومخدرات</string>
+    <string name="videoskip_cat_frightening">مشاهد مخيفة / شديدة</string>
+    <string name="videoskip_cat_other">أخرى</string>
+
+    <string name="videoskip_level_off">إيقاف</string>
+    <string name="videoskip_level_low">منخفض (الشديدة فقط)</string>
+    <string name="videoskip_level_medium">متوسط (متوسطة فأعلى)</string>
+    <string name="videoskip_level_high">عالٍ (الكل)</string>
+
+    <string name="videoskip_severity_1">خفيف</string>
+    <string name="videoskip_severity_2">متوسط</string>
+    <string name="videoskip_severity_3">شديد</string>
+
+    <string name="videoskip_action_skip">تخطي</string>
+    <string name="videoskip_action_mute">كتم الصوت</string>
+    <string name="videoskip_action_blank">إخفاء الصورة</string>
+    <string name="videoskip_action_blur">تعتيم / ضبابية</string>
+    <string name="videoskip_action_fast">تسريع</string>
+
+    <string name="videoskip_tab_load">استيراد</string>
+    <string name="videoskip_tab_mark">المشاهد</string>
+    <string name="videoskip_tab_filters">الفلاتر</string>
+
+    <string name="videoskip_summary_active">%1$d / %2$d مشهد مفعّل</string>
+    <string name="videoskip_summary_empty">لا توجد مشاهد محمّلة لهذا العمل</string>
+    <string name="videoskip_import_file">استيراد ملف .skp / .edl</string>
+    <string name="videoskip_import_paste">لصق نص .skp أو توقيتات</string>
+    <string name="videoskip_paste_hint">الصق نص VideoSkip (.skp) أو .edl أو .mcf/WebVTT أو أسطر مثل 01:20 - 01:45 sex 3</string>
+    <string name="videoskip_import_action">استيراد</string>
+    <string name="videoskip_import_success">تم استيراد %1$d مشهد</string>
+    <string name="videoskip_import_empty">لم يتم العثور على مشاهد صالحة</string>
+    <string name="videoskip_import_error">تعذر استيراد الملف: %1$s</string>
+    <string name="videoskip_refresh_remote">جلب من الرابط البعيد</string>
+    <string name="videoskip_copy_skp">نسخ بصيغة .skp</string>
+    <string name="videoskip_copied_skp">تم نسخ ملف .skp إلى الحافظة</string>
+    <string name="videoskip_clear_title">مسح مشاهد الحلقة</string>
+
+    <string name="videoskip_sync_offset">إزاحة التوقيت: %1$s</string>
+    <string name="videoskip_reset">إعادة ضبط</string>
+
+    <string name="videoskip_mark_add">إضافة مشهد</string>
+    <string name="videoskip_mark_start">البداية</string>
+    <string name="videoskip_mark_end">النهاية</string>
+    <string name="videoskip_mark_now">الآن</string>
+    <string name="videoskip_mark_note">ملاحظة (اختياري)</string>
+    <string name="videoskip_mark_saved">تم حفظ المشهد</string>
+    <string name="videoskip_mark_invalid">يجب أن يكون وقت النهاية بعد وقت البداية</string>
+    <string name="videoskip_delete_segment">حذف</string>
+
+    <string name="videoskip_toast_skipped">تم تخطي مشهد: %1$s</string>
+    <string name="videoskip_toast_muted">تم كتم الصوت: %1$s</string>
+    <string name="videoskip_overlay_hidden">تم إخفاء المشهد (%1$s)</string>
+    <string name="videoskip_overlay_blurred">تم تعتيم المشهد (%1$s)</string>
+    <string name="videoskip_not_set">غير محدد</string>
+    <string name="videoskip_none_active">الكل متوقف</string>
+    <string name="videoskip_active_count">%1$d فئات مفعّلة</string>
+</resources>

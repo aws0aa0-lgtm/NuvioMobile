@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_translate_title">Translate Subtitle</string>
+    <string name="sub_translate_action">Translate</string>
+    <string name="sub_translate_description">Translate the active subtitle or a local .srt/.vtt/.ass file and load it immediately</string>
+    <string name="sub_translate_source_lang">Source language</string>
+    <string name="sub_translate_target_lang">Target language</string>
+    <string name="sub_translate_provider">Translation engine</string>
+    <string name="sub_translate_provider_google">Google Translate (Free)</string>
+    <string name="sub_translate_provider_libre">LibreTranslate (Custom)</string>
+    <string name="sub_translate_libre_url">LibreTranslate URL</string>
+    <string name="sub_translate_libre_key">API key (optional)</string>
+    <string name="sub_translate_use_active">Translate active subtitle</string>
+    <string name="sub_translate_pick_file">Pick local .srt / .vtt / .ass file</string>
+    <string name="sub_translate_translating">Translating %1$d / %2$d lines…</string>
+    <string name="sub_translate_downloading">Downloading subtitle file…</string>
+    <string name="sub_translate_done">Translated %1$d lines and loaded!</string>
+    <string name="sub_translate_saved">Saved translated subtitle file</string>
+    <string name="sub_translate_copied">Copied translated .srt to clipboard</string>
+    <string name="sub_translate_error">Translation failed: %1$s</string>
+    <string name="sub_translate_no_active">Select an addon subtitle first or pick a local file</string>
+    <string name="sub_translate_save_file">Save .srt file</string>
+    <string name="sub_translate_copy_srt">Copy .srt</string>
+    <string name="sub_translate_cancel">Cancel</string>
+</resources>

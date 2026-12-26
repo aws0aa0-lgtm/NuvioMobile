@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -125,6 +126,8 @@ internal fun PlayerControlActions(
     onOpenInExternalPlayer: (() -> Unit)?,
     onStreamInfoClick: () -> Unit,
     onSubmitIntroClick: (() -> Unit)?,
+    onVideoSkipClick: (() -> Unit)? = null,
+    videoSkipActive: Boolean = false,
     onInteraction: () -> Unit,
 ) {
     val actions = playerControlActions(
@@ -143,6 +146,8 @@ internal fun PlayerControlActions(
         onOpenInExternalPlayer = onOpenInExternalPlayer,
         onStreamInfoClick = onStreamInfoClick,
         onSubmitIntroClick = onSubmitIntroClick,
+        onVideoSkipClick = onVideoSkipClick,
+        videoSkipActive = videoSkipActive,
     )
     val hasOverflow = actions.size > 5
     var expanded by remember(hasOverflow) { mutableStateOf(false) }
@@ -278,6 +283,8 @@ internal fun playerControlActions(
     onOpenInExternalPlayer: (() -> Unit)?,
     onStreamInfoClick: () -> Unit,
     onSubmitIntroClick: (() -> Unit)?,
+    onVideoSkipClick: (() -> Unit)? = null,
+    videoSkipActive: Boolean = false,
     onSubtitleLongClick: (() -> Unit)? = null,
 ): List<PlayerControlAction> =
     listOfNotNull(
@@ -336,6 +343,12 @@ internal fun playerControlActions(
             PlayerControlAction(
                 stringResource(Res.string.player_action_video_settings), it,
                 icon = Icons.Rounded.Build,
+            )
+        },
+        onVideoSkipClick?.let {
+            PlayerControlAction(
+                stringResource(Res.string.videoskip_short_title), it,
+                icon = Icons.Rounded.Shield,
             )
         },
         onSubmitIntroClick?.let {

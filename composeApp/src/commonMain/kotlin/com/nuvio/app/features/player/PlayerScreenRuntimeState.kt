@@ -213,6 +213,15 @@ internal class PlayerScreenRuntime(
     /** The source whose chapters [chapters] holds, so a rebuffer does not read them again. */
     var chaptersLoadedForSourceUrl: String? = null
     var showSubmitIntroModal by mutableStateOf(false)
+    var showVideoSkipModal by mutableStateOf(false)
+    var videoSkipSettings by mutableStateOf(com.nuvio.app.features.player.videoskip.VideoSkipSettings())
+    var videoSkipTitles by mutableStateOf<Map<String, com.nuvio.app.features.player.videoskip.VideoSkipTitleData>>(emptyMap())
+    var videoSkipActiveMaskAction by mutableStateOf<com.nuvio.app.features.player.videoskip.VideoSkipAction?>(null)
+    var videoSkipActiveMaskSegment by mutableStateOf<com.nuvio.app.features.player.videoskip.VideoSkipSegment?>(null)
+    var videoSkipMutedByFilter by mutableStateOf(false)
+    var videoSkipFastByFilter by mutableStateOf(false)
+    var videoSkipRestoreSpeed by mutableStateOf(1f)
+    var videoSkipLastSkippedId by mutableStateOf<String?>(null)
     var showSwitchEngineConfirm by mutableStateOf(false)
     var submitIntroSegmentType by mutableStateOf("intro")
     var submitIntroStartTimeStr by mutableStateOf("00:00")
@@ -271,13 +280,16 @@ internal class PlayerScreenRuntime(
 
     var showAudioModal by mutableStateOf(false)
     var showSubtitleModal by mutableStateOf(false)
+    var showSubtitleTranslateModal by mutableStateOf(false)
     var showVideoSettingsModal by mutableStateOf(false)
     var showStreamInfo by mutableStateOf(false)
     var showPartyPanel by mutableStateOf(false)
     var showPartyChat by mutableStateOf(false)
     val isPanelOpen: Boolean
-        get() = showAudioModal || showSubtitleModal || showVideoSettingsModal || showStreamInfo ||
-            showPartyPanel || showSourcesPanel || showEpisodesPanel || showSubmitIntroModal
+        get() = showAudioModal || showSubtitleModal || showSubtitleTranslateModal ||
+            showVideoSettingsModal || showStreamInfo ||
+            showPartyPanel || showSourcesPanel || showEpisodesPanel || showSubmitIntroModal ||
+            showVideoSkipModal
     var partyBehind by mutableStateOf(false)
     var partyBehindMs by mutableStateOf<Long?>(null)
     var partyRateNudge: Float? = null

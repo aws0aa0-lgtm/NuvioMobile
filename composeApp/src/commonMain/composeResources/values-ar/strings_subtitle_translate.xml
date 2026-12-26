@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_translate_title">ترجمة ملف الترجمة</string>
+    <string name="sub_translate_action">ترجمة</string>
+    <string name="sub_translate_description">ترجم الترجمة الحالية أو أي ملف .srt / .vtt / .ass محلي وشغّلها مباشرةً داخل المشغّل</string>
+    <string name="sub_translate_source_lang">اللغة الأصلية</string>
+    <string name="sub_translate_target_lang">اللغة المطلوبة</string>
+    <string name="sub_translate_provider">محرّك الترجمة</string>
+    <string name="sub_translate_provider_google">Google Translate (مجاني)</string>
+    <string name="sub_translate_provider_libre">LibreTranslate (مخصّص)</string>
+    <string name="sub_translate_libre_url">رابط خادم LibreTranslate</string>
+    <string name="sub_translate_libre_key">مفتاح API (اختياري)</string>
+    <string name="sub_translate_use_active">ترجمة الترجمة النشطة حالياً</string>
+    <string name="sub_translate_pick_file">اختيار ملف .srt / .vtt / .ass من الجهاز</string>
+    <string name="sub_translate_translating">جارٍ الترجمة %1$d / %2$d سطر…</string>
+    <string name="sub_translate_downloading">جارٍ تحميل ملف الترجمة…</string>
+    <string name="sub_translate_done">تمت ترجمة %1$d سطر وتشغيلها!</string>
+    <string name="sub_translate_saved">تم حفظ ملف الترجمة المترجم</string>
+    <string name="sub_translate_copied">تم نسخ نص الترجمة المترجمة إلى الحافظة</string>
+    <string name="sub_translate_error">فشلت الترجمة: %1$s</string>
+    <string name="sub_translate_no_active">اختر ترجمة أولاً أو حدّد ملفاً من الجهاز</string>
+    <string name="sub_translate_save_file">حفظ ملف .srt</string>
+    <string name="sub_translate_copy_srt">نسخ .srt</string>
+    <string name="sub_translate_cancel">إلغاء</string>
+</resources>

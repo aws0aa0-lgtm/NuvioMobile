@@ -53,6 +53,13 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
         PlayerSettingsRepository.ensureLoaded()
         PlayerSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
+    val videoSkipSettings by remember {
+        com.nuvio.app.features.player.videoskip.VideoSkipRepository.ensureLoaded()
+        com.nuvio.app.features.player.videoskip.VideoSkipRepository.settings
+    }.collectAsStateWithLifecycle()
+    val videoSkipTitles by remember {
+        com.nuvio.app.features.player.videoskip.VideoSkipRepository.titles
+    }.collectAsStateWithLifecycle()
     val p2pSettingsUiState by remember {
         P2pSettingsRepository.ensureLoaded()
         P2pSettingsRepository.uiState
@@ -125,6 +132,8 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
             rememberBrightness = playerSettingsUiState.rememberBrightness,
         )
         runtime.playerSettingsUiState = playerSettingsUiState
+        runtime.videoSkipSettings = videoSkipSettings
+        runtime.videoSkipTitles = videoSkipTitles
         runtime.p2pSettingsUiState = p2pSettingsUiState
         runtime.p2pStreamingState = p2pStreamingState
         runtime.metaScreenSettingsUiState = metaScreenSettingsUiState

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.Shield
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -126,6 +127,8 @@ internal fun PlayerControlsShell(
     onOpenInExternalPlayer: (() -> Unit)? = null,
     onSubmitIntroClick: (() -> Unit)? = null,
     onSwitchEngineClick: (() -> Unit)? = null,
+    onVideoSkipClick: (() -> Unit)? = null,
+    videoSkipActive: Boolean = false,
     onStreamInfoClick: () -> Unit = {},
     parentalWarnings: List<ParentalWarning> = emptyList(),
     showParentalGuide: Boolean = false,
@@ -175,6 +178,8 @@ internal fun PlayerControlsShell(
             onStreamInfoClick = onStreamInfoClick,
             onSubmitIntroClick = onSubmitIntroClick,
             onSwitchEngineClick = onSwitchEngineClick,
+            onVideoSkipClick = onVideoSkipClick,
+            videoSkipActive = videoSkipActive,
             gestureController = gestureController,
             dimmed = !showPlaybackControls,
             onWake = onWake,
@@ -238,6 +243,8 @@ internal fun PlayerControlsShell(
                     isLocked = isLocked,
                     showActions = showPlaybackControls,
                     onSubmitIntroClick = onSubmitIntroClick,
+                    onVideoSkipClick = onVideoSkipClick,
+                    videoSkipActive = videoSkipActive,
                     parentalWarnings = parentalWarnings,
                     showParentalGuide = showParentalGuide,
                     onParentalGuideAnimationComplete = onParentalGuideAnimationComplete,
@@ -382,6 +389,8 @@ internal fun PlayerControlsShell(
                         onOpenInExternalPlayer = onOpenInExternalPlayer,
                         onStreamInfoClick = onStreamInfoClick,
                         onSubmitIntroClick = onSubmitIntroClick,
+                        onVideoSkipClick = onVideoSkipClick,
+                        videoSkipActive = videoSkipActive,
                         onInteraction = onInteraction,
                     )
                 }
@@ -402,6 +411,8 @@ private fun PlayerHeader(
     isLocked: Boolean,
     showActions: Boolean,
     onSubmitIntroClick: (() -> Unit)?,
+    onVideoSkipClick: (() -> Unit)?,
+    videoSkipActive: Boolean,
     parentalWarnings: List<ParentalWarning>,
     showParentalGuide: Boolean,
     onParentalGuideAnimationComplete: () -> Unit,
@@ -501,6 +512,16 @@ private fun PlayerHeader(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (onVideoSkipClick != null) {
+                        PlayerHeaderIconButton(
+                            icon = Icons.Rounded.Shield,
+                            contentDescription = stringResource(Res.string.videoskip_short_title),
+                            buttonSize = metrics.headerIconSize + 16.dp,
+                            iconSize = metrics.headerIconSize,
+                            onClick = onVideoSkipClick,
+                            tint = if (videoSkipActive) MaterialTheme.colorScheme.primary else Color.White,
+                        )
+                    }
                     if (onSubmitIntroClick != null) {
                         PlayerHeaderIconButton(
                             icon = Icons.Rounded.Flag,
