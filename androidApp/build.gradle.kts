@@ -167,11 +167,17 @@ android {
 }
 
 androidComponents {
+    val appIdOverride = providers.gradleProperty("nuvio.app.idOverride").orNull?.trim()?.takeIf { it.isNotEmpty() }
     onVariants(selector().withBuildType("debug")) { variant ->
         variant.applicationId.set("com.nuviodebug.com")
     }
     onVariants(selector().withBuildType("benchmark")) { variant ->
         variant.applicationId.set("com.nuviodebug.com")
+    }
+    if (appIdOverride != null) {
+        onVariants(selector().withBuildType("release")) { variant ->
+            variant.applicationId.set(appIdOverride)
+        }
     }
     onVariants { variant ->
         val buildType = variant.buildType.orEmpty()

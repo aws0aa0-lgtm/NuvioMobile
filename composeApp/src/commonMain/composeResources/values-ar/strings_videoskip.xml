@@ -76,4 +76,5 @@
     <string name="videoskip_not_set">غير محدد</string>
     <string name="videoskip_none_active">الكل متوقف</string>
     <string name="videoskip_active_count">%1$d فئات مفعّلة</string>
+    <string name="auth_backend_not_configured">لا يوجد خادم حسابات مُعَدّ في هذه النسخة. اضغط «المتابعة بدون حساب» أو أضف خادماً مخصصاً من القائمة (⋮).</string>
 </resources>

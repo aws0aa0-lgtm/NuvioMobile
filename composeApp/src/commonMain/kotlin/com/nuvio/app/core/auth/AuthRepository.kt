@@ -1,6 +1,7 @@
 package com.nuvio.app.core.auth
 
 import co.touchlab.kermit.Logger
+import com.nuvio.app.core.network.ServerConfigurationRepository
 import com.nuvio.app.core.network.SupabaseProvider
 import com.nuvio.app.core.storage.LocalAccountDataCleaner
 import io.github.jan.supabase.auth.auth
@@ -43,6 +44,11 @@ object AuthRepository {
     private var validatedRemoteUserId: String? = null
     private val refreshMutex = Mutex()
 
+    private fun isBackendConfigured(): Boolean {
+        val config = ServerConfigurationRepository.active.value
+        return config.backendUrl.isNotBlank() && config.publishableKey.isNotBlank()
+    }
+
     fun initialize() {
         if (initialized) return
         initialized = true
@@ -54,7 +60,14 @@ object AuthRepository {
                 email = null,
                 isAnonymous = true,
             )
+        } else if (!isBackendConfigured()) {
+            // Custom source builds without NUVIO_SUPABASE_URL/ANON_KEY cannot authenticate against
+            // a cloud backend; start cleanly in local anonymous mode instead of trapping the user.
+            signInAnonymously()
+            return
         }
+
+        if (!isBackendConfigured()) return
 
         sessionStatusJob = scope.launch {
             if (AuthStorage.loadFlag(KEY_SIGNED_OUT_NOTICE)) {
@@ -127,6 +140,11 @@ object AuthRepository {
 
     suspend fun signUpWithEmail(email: String, password: String): Result<Unit> = runCatching {
         _error.value = null
+        if (!isBackendConfigured()) {
+            val msg = getString(Res.string.auth_backend_not_configured)
+            _error.value = msg
+            return Result.failure(IllegalStateException(msg))
+        }
         SupabaseProvider.client.auth.signUpWith(Email) {
             this.email = email
             this.password = password
@@ -140,6 +158,11 @@ object AuthRepository {
 
     suspend fun signInWithEmail(email: String, password: String): Result<Unit> = runCatching {
         _error.value = null
+        if (!isBackendConfigured()) {
+            val msg = getString(Res.string.auth_backend_not_configured)
+            _error.value = msg
+            return Result.failure(IllegalStateException(msg))
+        }
         SupabaseProvider.client.auth.signInWith(Email) {
             this.email = email
             this.password = password

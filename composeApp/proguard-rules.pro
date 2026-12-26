@@ -39,6 +39,10 @@
 -keep class com.dokar.quickjs.** { *; }
 -keep class com.nuvio.app.features.plugins.** { *; }
 
+# Keep VideoSkip and Subtitle Translate serializable models intact under R8.
+-keep class com.nuvio.app.features.player.videoskip.** { *; }
+-keep class com.nuvio.app.features.player.translate.** { *; }
+
 # P2P runtime and Nuvio Engine JNI bridge. Native libraries are not processed
 # by R8, but their Kotlin/JNI wrapper classes and method names must stay stable.
 -keep class com.nuvio.app.features.p2p.** { *; }

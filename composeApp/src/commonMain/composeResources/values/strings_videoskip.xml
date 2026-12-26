@@ -76,4 +76,5 @@
     <string name="videoskip_not_set">Not set</string>
     <string name="videoskip_none_active">All off</string>
     <string name="videoskip_active_count">%1$d categories active</string>
+    <string name="auth_backend_not_configured">No cloud account server is configured in this build. Use Continue without account or set a custom server from the menu (⋮).</string>
 </resources>

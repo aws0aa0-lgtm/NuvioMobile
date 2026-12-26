@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build-and-publish:
-    name: Build & Publish APK Release
+    name: Build & Publish Compact arm64-v8a Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -31,51 +31,85 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare Android SDK & local.properties
+      - name: Prepare Android SDK, signing keystore & local.properties
         run: |
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" >/dev/null || true
-          touch local.properties
 
-      - name: Build fullDebug APK
+          KEYSTORE_PATH="${RUNNER_TEMP}/videoskip-release.jks"
+          STORE_PASS="nuviovideoskip2026"
+          KEY_ALIAS="nuviocustom"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE_PATH" \
+            -alias "$KEY_ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$STORE_PASS" -keypass "$STORE_PASS" \
+            -dname "CN=Nuvio VideoSkip, OU=Custom, O=Community, L=Unknown, ST=Unknown, C=US"
+
+          cat > local.properties <<EOF
+          NUVIO_RELEASE_STORE_FILE=${KEYSTORE_PATH}
+          NUVIO_RELEASE_STORE_PASSWORD=${STORE_PASS}
+          NUVIO_RELEASE_KEY_ALIAS=${KEY_ALIAS}
+          NUVIO_RELEASE_KEY_PASSWORD=${STORE_PASS}
+          EOF
+
+      - name: Run unit tests
         run: |
-          ./gradlew :androidApp:assembleFullDebug \
+          ./gradlew :composeApp:testAndroidHostTest \
             -Pnuvio.android.distribution=full \
             -Pnuvio.ios.distribution=appstore \
             -Dorg.gradle.jvmargs=-Xmx6144M \
             -Pkotlin.daemon.jvmargs=-Xmx4096M \
+            --tests "com.nuvio.app.features.player.videoskip.VideoSkipParserTest" \
+            --tests "com.nuvio.app.features.player.translate.SubtitleFileCodecTest"
+
+      - name: Build compact R8-minified arm64-v8a release APK
+        run: |
+          ./gradlew :androidApp:assembleFullRelease \
+            -Pnuvio.android.distribution=full \
+            -Pnuvio.ios.distribution=appstore \
+            -Pnuvio.app.idOverride=com.nuvio.videoskip \
+            -Dorg.gradle.jvmargs=-Xmx6144M \
+            -Pkotlin.daemon.jvmargs=-Xmx4096M \
             --stacktrace
 
-      - name: Rename APK asset
+      - name: Stage arm64-v8a APK
         run: |
-          cp androidApp/build/outputs/apk/full/debug/androidApp-full-debug.apk Nuvio-VideoSkip-Translate-debug.apk
-          ls -lh Nuvio-VideoSkip-Translate-debug.apk
-          sha256sum Nuvio-VideoSkip-Translate-debug.apk
+          APK_SRC="androidApp/build/outputs/apk/full/release/androidApp-full-arm64-v8a-release.apk"
+          if [ ! -f "$APK_SRC" ]; then
+            ls -la androidApp/build/outputs/apk/full/release/
+            exit 1
+          fi
+          cp "$APK_SRC" Nuvio-VideoSkip-Translate-arm64-v8a.apk
+          ls -lh Nuvio-VideoSkip-Translate-arm64-v8a.apk
+          sha256sum Nuvio-VideoSkip-Translate-arm64-v8a.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nuvio-VideoSkip-Translate-debug
-          path: Nuvio-VideoSkip-Translate-debug.apk
+          name: Nuvio-VideoSkip-Translate-arm64-v8a
+          path: Nuvio-VideoSkip-Translate-arm64-v8a.apk
           retention-days: 30
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.1.0-beta.11-videoskip-translate"
+          TAG="v1.1.0-beta.11-videoskip-translate-lite"
           cat > release-notes.md <<'EOF'
-          نسخة تجريبية معدّلة من Nuvio تحتوي على:
-          - ميزة **VideoSkip** لتخطي / كتم / إخفاء / تعتيم / تسريع المشاهد غير اللائقة (دعم `.skp` و`.edl` و`.mcf` و`.vtt` واللصق المباشر ورابط بعيد وتحديد المشاهد يدوياً داخل المشغّل).
-          - ميزة **ترجمة ملفات الترجمة** (`.srt` و`.vtt` و`.ass`) مباشرة داخل المشغّل مع دعم Google Translate المجاني وLibreTranslate، وحفظ/نسخ ملف `.srt` المترجم مع دعم RTL للغة العربية.
+          نسخة خفيفة ومضغوطة (**Release + R8 Minify + arm64-v8a فقط**) بدلاً من نسخة Debug الكبيرة (243 MB):
+          - تفتح مباشرةً بالوضع المحلي بدون التوقف عند شاشة تسجيل الدخول.
+          - تتضمن ميزة **VideoSkip** لتخطي / كتم / إخفاء / تعتيم / تسريع المشاهد غير اللائقة.
+          - تتضمن ميزة **ترجمة ملفات الترجمة** (`.srt` و`.vtt` و`.ass`) مع دعم العربية RTL.
+          - معرّف الحزمة `com.nuvio.videoskip` لتثبيتها بجانب التطبيق الرسمي دون تعارض.
 
-          **ملاحظة:** هذه نسخة Debug (`com.nuviodebug.com`) مبنية من المصدر بدون مفاتيح API الخارجية، وتدعم جميع المعماريات (`arm64-v8a`، `armeabi-v7a`، `x86`، `x86_64`). يمكن تثبيتها بجانب النسخة الرسمية دون استبدالها.
+          **خطوة مهمة بعد التثبيت:** لعرض الأفلام والمسلسلات في الصفحة الرئيسية، افتح **ملفي ← الإضافات (Addons)** وأضف إضافة كتالوج ومصادر تشغيل (مثل Cinemeta: `https://v3-cinemeta.strem.io/manifest.json`).
           EOF
           sed -i 's/^          //' release-notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" Nuvio-VideoSkip-Translate-debug.apk --clobber
+            gh release upload "$TAG" Nuvio-VideoSkip-Translate-arm64-v8a.apk --clobber
           else
-            gh release create "$TAG" Nuvio-VideoSkip-Translate-debug.apk \
+            gh release create "$TAG" Nuvio-VideoSkip-Translate-arm64-v8a.apk \
               --target "${{ github.ref_name }}" \
-              --title "Nuvio (VideoSkip + Subtitle Translate)" \
+              --title "Nuvio Lite arm64-v8a (VideoSkip + Subtitle Translate)" \
               --notes-file release-notes.md
           fi
